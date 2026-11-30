@@ -35,16 +35,16 @@ jobs:
     if: github.repository_owner == 'm1k1o'
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v3.12.0
 
       - name: Extract metadata (tags, labels) for Docker
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v5.10.0
         id: meta
         with:
           images: ${{ env.DOCKER_IMAGE }}
@@ -52,7 +52,7 @@ jobs:
             type=raw,value=base
 
       - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v3.7.0
         with:
           username: ${{ github.actor }}
           password: ${{ secrets.DOCKER_TOKEN }}
@@ -61,7 +61,7 @@ jobs:
         run: go run utils/docker/main.go -i Dockerfile.tmpl -o Dockerfile
 
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v6.19.2
         with:
           context: ./
           push: true
@@ -100,16 +100,16 @@ jobs:
           - kde
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v3.12.0
 
       - name: Extract metadata (tags, labels) for Docker
-        uses: docker/metadata-action@v5
+        uses: docker/metadata-action@v5.10.0
         id: meta
         with:
           images: ${{ env.DOCKER_IMAGE }}
@@ -118,13 +118,13 @@ jobs:
             type=raw,value=${{ matrix.tag }}
 
       - name: Login to Docker Hub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v3.7.0
         with:
           username: ${{ github.actor }}
           password: ${{ secrets.DOCKER_TOKEN }}
 
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v6.19.2
         with:
           context: apps/${{ matrix.tag }}
           push: true

@@ -22,7 +22,7 @@ jobs:
       is_latest_major: ${{ steps.check.outputs.is_latest_major }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           fetch-depth: 0
           persist-credentials: false
