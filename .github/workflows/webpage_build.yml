@@ -13,6 +13,9 @@ on:
           will not be uploaded. This is useful for test builds where you don't need
           the artifacts.
 
+permissions:
+  contents: read
+
 jobs:
   build-webpage:
     name: Build Webpage

@@ -11,6 +11,9 @@ on:
       - .github/workflows/client_test.yml
       - .github/workflows/npm_publish.yml
 
+permissions:
+  contents: read
+
 jobs:
   check-release-helper:
     name: Check Release Helper

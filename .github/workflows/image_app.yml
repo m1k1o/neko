@@ -37,6 +37,9 @@ on:
         required: true
         description: "The token used to log in to ghcr.io and push the image."
 
+permissions:
+  contents: read
+
 env:
   FLAVOR_PREFIX: ${{ inputs.flavor && format('{0}-', inputs.flavor) || '' }}
 

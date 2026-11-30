@@ -9,6 +9,9 @@ on:
       - .github/workflows/webpage_build.yml
       - .github/workflows/webpage_test.yml
 
+permissions:
+  contents: read
+
 jobs:
   test-webpage:
     name: Test Webpage

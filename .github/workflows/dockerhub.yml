@@ -13,6 +13,9 @@ on:
   schedule:
     - cron: "43 2 * * 1"
 
+permissions:
+  contents: read
+
 # allow only one workflow to run at a time
 # and cancel in-progress jobs if a new one is triggered
 concurrency:
