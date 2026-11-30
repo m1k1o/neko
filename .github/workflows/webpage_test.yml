@@ -16,4 +16,3 @@ jobs:
     with:
       # Do not upload artifacts for test builds
       with-artifact: false
-    secrets: inherit

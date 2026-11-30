@@ -32,6 +32,10 @@ on:
         type: boolean
         default: true
         description: "Whether to update the major tag (set to false if a newer patch exists in this major)."
+    secrets:
+      GHCR_ACCESS_TOKEN:
+        required: true
+        description: "The token used to log in to ghcr.io and push the image."
 
 env:
   FLAVOR_PREFIX: ${{ inputs.flavor && format('{0}-', inputs.flavor) || '' }}
