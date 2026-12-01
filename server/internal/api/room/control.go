@@ -45,7 +45,7 @@ func (h *RoomHandler) controlRequest(w http.ResponseWriter, r *http.Request) err
 	}
 
 	host, hasHost := h.sessions.GetHost()
-	if hasHost {
+	if hasHost && !h.sessions.Settings().ImplicitHosting {
 		// TODO: Some throttling mechanism to prevent spamming.
 
 		// let host know that someone wants to take control
