@@ -6,6 +6,9 @@ import (
 	"os"
 	"path"
 	"strconv"
+	"time"
+
+	"github.com/rs/zerolog/log"
 
 	"github.com/m1k1o/neko/server/pkg/utils"
 )
@@ -14,6 +17,23 @@ import (
 
 // maximum upload size of 32 MB
 const multipartFormMaxMemory = 32 << 20
+
+// how long uploaded files are kept after they were handed over to the browser
+var uploadDirTTL = 1 * time.Hour
+
+// removeUploadDir removes uploaded files right away, or after uploadDirTTL if they
+// were handed over to the browser, because it may read them only later (e.g. when
+// a form with a picked file is submitted).
+func removeUploadDir(dir string, handedOver bool) {
+	if handedOver {
+		time.AfterFunc(uploadDirTTL, func() { removeUploadDir(dir, false) })
+		return
+	}
+
+	if err := os.RemoveAll(dir); err != nil {
+		log.Err(err).Str("dir", dir).Msg("unable to remove upload directory")
+	}
+}
 
 func (h *RoomHandler) uploadDrop(w http.ResponseWriter, r *http.Request) error {
 	if !h.desktop.IsUploadDropEnabled() {
@@ -50,6 +70,9 @@ func (h *RoomHandler) uploadDrop(w http.ResponseWriter, r *http.Request) error {
 			WithInternalMsg("unable to create temporary directory")
 	}
 
+	handedOver := false
+	defer func() { removeUploadDir(dir, handedOver) }()
+
 	files := []string{}
 	for _, req_file := range req_files {
 		path := path.Join(dir, req_file.Filename)
@@ -63,7 +86,7 @@ func (h *RoomHandler) uploadDrop(w http.ResponseWriter, r *http.Request) error {
 
 		defer srcFile.Close()
 
-		dstFile, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+		dstFile, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0600)
 		if err != nil {
 			return utils.HttpInternalServerError().
 				WithInternalErr(err).
@@ -86,6 +109,8 @@ func (h *RoomHandler) uploadDrop(w http.ResponseWriter, r *http.Request) error {
 		return utils.HttpInternalServerError().
 			WithInternalMsg("unable to drop files")
 	}
+
+	handedOver = true
 
 	return utils.HttpSuccess(w)
 }
@@ -119,6 +144,9 @@ func (h *RoomHandler) uploadDialogPost(w http.ResponseWriter, r *http.Request) e
 			WithInternalMsg("unable to create temporary directory")
 	}
 
+	handedOver := false
+	defer func() { removeUploadDir(dir, handedOver) }()
+
 	for _, req_file := range req_files {
 		path := path.Join(dir, req_file.Filename)
 
@@ -131,7 +159,7 @@ func (h *RoomHandler) uploadDialogPost(w http.ResponseWriter, r *http.Request) e
 
 		defer srcFile.Close()
 
-		dstFile, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+		dstFile, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0600)
 		if err != nil {
 			return utils.HttpInternalServerError().
 				WithInternalErr(err).
@@ -153,6 +181,8 @@ func (h *RoomHandler) uploadDialogPost(w http.ResponseWriter, r *http.Request) e
 			WithInternalErr(err).
 			WithInternalMsg("unable to handle file chooser dialog")
 	}
+
+	handedOver = true
 
 	return utils.HttpSuccess(w)
 }
