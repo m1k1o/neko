@@ -40,6 +40,10 @@ func (h *RoomHandler) controlRequest(w http.ResponseWriter, r *http.Request) err
 		return utils.HttpUnprocessableEntity("session is already the host")
 	}
 
+	if h.sessions.Settings().LockedControls && !session.Profile().IsAdmin {
+		return utils.HttpForbidden("controls are locked")
+	}
+
 	host, hasHost := h.sessions.GetHost()
 	if hasHost {
 		// TODO: Some throttling mechanism to prevent spamming.
@@ -52,10 +56,6 @@ func (h *RoomHandler) controlRequest(w http.ResponseWriter, r *http.Request) err
 			})
 
 		return utils.HttpError(http.StatusAccepted, "control request sent")
-	}
-
-	if h.sessions.Settings().LockedControls && !session.Profile().IsAdmin {
-		return utils.HttpForbidden("controls are locked")
 	}
 
 	session.SetAsHost()
