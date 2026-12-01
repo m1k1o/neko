@@ -36,6 +36,10 @@ func (h *RoomHandler) controlStatus(w http.ResponseWriter, r *http.Request) erro
 
 func (h *RoomHandler) controlRequest(w http.ResponseWriter, r *http.Request) error {
 	session, _ := auth.GetSession(r)
+	if session.IsHost() {
+		return utils.HttpUnprocessableEntity("session is already the host")
+	}
+
 	host, hasHost := h.sessions.GetHost()
 	if hasHost {
 		// TODO: Some throttling mechanism to prevent spamming.
