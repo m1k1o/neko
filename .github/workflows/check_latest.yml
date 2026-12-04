@@ -10,6 +10,9 @@ on:
         description: "True if the pushed tag is the highest release tag within its major version."
         value: ${{ jobs.check.outputs.is_latest_major }}
 
+permissions:
+  contents: read
+
 jobs:
   check:
     name: Check if Latest Version
@@ -19,9 +22,10 @@ jobs:
       is_latest_major: ${{ steps.check.outputs.is_latest_major }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v4.4.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Check if this is the latest semver tag
         id: check
