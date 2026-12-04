@@ -162,6 +162,8 @@ func (provider *MemberProviderCtx) deserialize() (map[string]MemberEntry, error)
 		return nil, err
 	}
 
+	defer file.Close()
+
 	raw, err := io.ReadAll(file)
 	if err != nil {
 		return nil, err
