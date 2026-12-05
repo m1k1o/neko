@@ -14,6 +14,10 @@ func (manager *DesktopManagerCtx) Move(x, y int) {
 	xorg.Move(x, y)
 }
 
+func (manager *DesktopManagerCtx) MoveRel(dx, dy int) {
+	xorg.MoveRel(dx, dy)
+}
+
 func (manager *DesktopManagerCtx) GetCursorPosition() (int, int) {
 	return xorg.GetCursorPosition()
 }

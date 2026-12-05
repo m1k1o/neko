@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import {
   ArrowsOutIcon,
   ClipboardIcon,
+  CrosshairIcon,
   KeyboardIcon,
   MonitorIcon,
   MouseIcon,
@@ -152,6 +153,19 @@ export function Stage({ hideControls, extraControls }: { hideControls: boolean; 
                   </PopoverTrigger>
                   <Clipboard />
                 </Popover>
+              </li>
+            )}
+            {hosting && overlay.canLockPointer && (
+              <li className="mb-2.5 last:mb-0">
+                {/* games that grab the mouse need relative movement; Esc gives the pointer back */}
+                <IconButton
+                  variant="video"
+                  label="Lock pointer"
+                  data-testid="pointer-lock"
+                  onClick={() => overlay.lockPointer()}
+                >
+                  <CrosshairIcon className="size-4" />
+                </IconButton>
               </li>
             )}
             {pip.canPip && (

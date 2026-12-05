@@ -71,6 +71,7 @@ export class Overlay {
   private lastMove = 0
   private moveTimer = 0
   private mouseDown = false
+  private rel = { x: 0, y: 0 } // pointer lock: movement not sent yet
   private pendingPress: { e: MouseEvent; at: number } | null = null // implicit hosting: replayed once we are host
   private ctrlDown = 0
   private readonly noKeyUp = new Set<number>()
@@ -204,6 +205,7 @@ export class Overlay {
 
   private detach() {
     if (!this.box) return
+    this.unlockPointer()
     clearTimeout(this.moveTimer)
     this.cleanup.splice(0).forEach((fn) => fn())
     this.keyboard.reset()
@@ -275,6 +277,7 @@ export class Overlay {
   // otherwise the remote pointer stops short of where the local one came to rest
   private onMove(e: MouseEvent) {
     if (!this.active) return
+    if (this.pointerLocked) return this.onMoveRel(e)
     const pos = this.pos(e)
     clearTimeout(this.moveTimer)
     const wait = MOVE_THROTTLE_MS - (performance.now() - this.lastMove)
@@ -285,6 +288,48 @@ export class Overlay {
   private sendMove(pos: Pos) {
     this.lastMove = performance.now()
     if (this.active) this.move(pos)
+  }
+
+  // while the pointer is locked the local pointer stands still and only its movement counts;
+  // throttled like onMove, the deltas add up in between
+  private onMoveRel(e: MouseEvent) {
+    this.rel.x += e.movementX
+    this.rel.y += e.movementY
+    clearTimeout(this.moveTimer)
+    const wait = MOVE_THROTTLE_MS - (performance.now() - this.lastMove)
+    if (wait <= 0) return this.sendMoveRel()
+    this.moveTimer = window.setTimeout(() => this.sendMoveRel(), wait)
+  }
+
+  private sendMoveRel() {
+    this.lastMove = performance.now()
+    const { x, y } = this.rel
+    this.rel = { x: 0, y: 0 }
+    if (this.active && (x || y)) this.client.input.moveRel?.(Math.round(x), Math.round(y))
+  }
+
+  /////////////////////////////
+  // pointer lock
+  /////////////////////////////
+
+  // games that grab the mouse want relative movement: offered when the input path can send it
+  get canLockPointer() {
+    return !!this.client.input.moveRel && !this.client.isTouchDevice && 'requestPointerLock' in this.input
+  }
+
+  get pointerLocked() {
+    return !!this.box && document.pointerLockElement === this.input
+  }
+
+  // must run in a user gesture (a click); Esc releases it (the browser does that)
+  lockPointer() {
+    if (!this.canLockPointer || !this.active || !this.box) return
+    this.input.focus()
+    Promise.resolve(this.input.requestPointerLock()).catch(() => {})
+  }
+
+  unlockPointer() {
+    if (this.pointerLocked) document.exitPointerLock()
   }
 
   private onButton(e: MouseEvent, down: boolean) {
@@ -304,7 +349,8 @@ export class Overlay {
     if (this.client.state.control.locked) return
     // the browser goes back/forward on the release of those buttons: keep that for the remote side
     if (!down && (e.button === 3 || e.button === 4)) e.preventDefault()
-    this.move(this.pos(e))
+    // locked: the click lands where the relative moves put the remote pointer
+    if (!this.pointerLocked) this.move(this.pos(e))
     this.button(X11_BUTTON[e.button], down)
   }
 
@@ -438,6 +484,7 @@ export class Overlay {
   /////////////////////////////
 
   private onControl(controlling: boolean) {
+    if (!controlling) this.unlockPointer()
     this.ctrlDown = 0
     this.noKeyUp.clear()
     this.updateCursorStyle()
