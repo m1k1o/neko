@@ -143,10 +143,10 @@ func (peer *WebRTCPeerCtx) estimatorReader() {
 	defer ticker.Stop()
 
 	// since when is the estimate stable/unstable
-	stableSince := time.Now() // we asume stable at start
+	stableSince := time.Now() // we assume stable at start
 	unstableSince := time.Time{}
 	// since when are we neutral but cannot accomodate current bitrate
-	// we migt be stalled or estimator just reached zer (very bad connection)
+	// we might be stalled or estimator just reached zer (very bad connection)
 	stalledSince := time.Time{}
 	// when was the last upgrade/downgrade
 	lastUpgradeTime := time.Time{}
@@ -194,7 +194,7 @@ func (peer *WebRTCPeerCtx) estimatorReader() {
 			Str("direction", direction.String()).
 			Msg("got bitrate from estimator")
 
-		// if we can accomodate current stream or we are not netural anymore,
+		// if we can accomodate current stream or we are not neutral anymore,
 		// we are not stalled so we reset the stalled time
 		if direction != utils.TrendDirectionNeutral || diff > 1+conf.DiffThreshold {
 			stalledSince = time.Now()
