@@ -619,7 +619,7 @@ Guacamole.Keyboard = function Keyboard(element) {
 
     /**
      * The state of every key, indexed by keysym, for strictly those keys whose
-     * status has been indirectly determined thorugh observation of other key
+     * status has been indirectly determined through observation of other key
      * events. If a particular key is implicitly pressed, the value of
      * implicitlyPressed for that keysym will be true. If a key
      * is not currently implicitly pressed (the key is not pressed OR the state

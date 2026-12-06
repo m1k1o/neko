@@ -457,7 +457,7 @@ func (manager *WebRTCManagerCtx) CreatePeer(session types.Session) (*webrtc.Sess
 		defer ticker.Stop()
 
 		//ticker.Stop() does not close channel,so the channel,so the goroutine below needs
-		//its own singal to exit, otherwise it would block on the ticker channel forever and leak memory
+		//its own signal to exit, otherwise it would block on the ticker channel forever and leak memory
 		done := make(chan struct{})
 		defer close(done)
 
@@ -566,7 +566,7 @@ func (manager *WebRTCManagerCtx) CreatePeer(session types.Session) (*webrtc.Sess
 	}
 
 	// on negotiation needed handler must be registered after creating initial
-	// offer, otherwise it can fire and intercept sucessful negotiation
+	// offer, otherwise it can fire and intercept successful negotiation
 
 	connection.OnNegotiationNeeded(func() {
 		logger.Warn().Msg("negotiation is needed")

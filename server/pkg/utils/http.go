@@ -77,13 +77,13 @@ func (e *HTTPError) WithInternalMsg(msg string) *HTTPError {
 	return e
 }
 
-// WithInternalMsg adds internal formated message information to the error
+// WithInternalMsg adds internal formatted message information to the error
 func (e *HTTPError) WithInternalMsgf(fmtStr string, args ...any) *HTTPError {
 	e.InternalMsg = fmt.Sprintf(fmtStr, args...)
 	return e
 }
 
-// Sends error with custom formated message
+// Sends error with custom formatted message
 func (e *HTTPError) Msgf(fmtSt string, args ...any) *HTTPError {
 	e.Message = fmt.Sprintf(fmtSt, args...)
 	return e

@@ -130,7 +130,7 @@ func init() {
 			zerolog.SetGlobalLevel(rootConfig.LogLevel)
 		}
 
-		// set custom log tiem format
+		// set custom log time format
 		if rootConfig.LogTime != "" {
 			zerolog.TimeFieldFormat = rootConfig.LogTime
 		}
