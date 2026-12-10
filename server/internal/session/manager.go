@@ -73,6 +73,7 @@ type SessionManagerCtx struct {
 	tokens     map[string]string
 	sessions   map[string]*SessionCtx
 	sessionsMu sync.Mutex
+	saveMu     sync.Mutex
 
 	hostId atomic.Value
 

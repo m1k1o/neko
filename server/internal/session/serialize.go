@@ -13,7 +13,11 @@ func (manager *SessionManagerCtx) save() {
 		return
 	}
 
+	manager.saveMu.Lock()
+	defer manager.saveMu.Unlock()
+
 	// serialize sessions
+	manager.sessionsMu.Lock()
 	sessions := make([]types.SessionProfile, 0, len(manager.sessions))
 	for _, session := range manager.sessions {
 		sessions = append(sessions, types.SessionProfile{
@@ -22,6 +26,7 @@ func (manager *SessionManagerCtx) save() {
 			Profile: session.profile,
 		})
 	}
+	manager.sessionsMu.Unlock()
 
 	// convert to json
 	data, err := json.Marshal(sessions)
