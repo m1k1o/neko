@@ -97,6 +97,19 @@ func (manager *WebRTCManagerCtx) handle(
 	}
 
 	switch header.Event {
+	case payload.OP_MOVE_REL:
+		payload := &payload.MoveRel{}
+		if err := binary.Read(buffer, binary.BigEndian, payload); err != nil {
+			return err
+		}
+
+		manager.desktop.MoveRel(int(payload.DX), int(payload.DY))
+		// the pointer may be clamped at the screen edge, so read back where it is
+		manager.curPosition.Set(manager.desktop.GetCursorPosition())
+		logger.Trace().
+			Int16("dx", payload.DX).
+			Int16("dy", payload.DY).
+			Msg("move rel")
 	case payload.OP_SCROLL:
 		// TODO: remove this once the client is fixed
 		if header.Length == 4 {

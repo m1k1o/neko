@@ -25,6 +25,7 @@ const fakeTransport = () => {
     element: null,
     input: {
       move: record('move'),
+      moveRel: record('moveRel'),
       scroll: record('scroll'),
       button: record('button'),
       key: record('key'),
@@ -258,6 +259,39 @@ test('mouse: a mousedown reaches client.input.move and .button with the position
     ['move', 960, 540],
     ['button', 3, true],
   ])
+})
+
+test('pointer lock: while hosting, movement goes out as relative moves (throttled, summed) and clicks send no position; losing control or detaching releases it', async () => {
+  const { client, calls, box, overlay, canvas, textarea } = setup()
+  overlay.attach(box as any)
+  laidOut(canvas())
+  assert.equal(overlay.canLockPointer, true)
+  overlay.lockPointer()
+  assert.equal(overlay.pointerLocked, false, 'not hosting: no lock')
+  await host(client)
+  overlay.lockPointer()
+  assert.equal(overlay.pointerLocked, true)
+  assert.equal(textarea().focused, true, 'keys keep going to the remote')
+
+  textarea().dispatch('mousemove', { clientX: 0, clientY: 0, movementX: 5, movementY: -3 })
+  textarea().dispatch('mousemove', { clientX: 0, clientY: 0, movementX: 2, movementY: 1 })
+  textarea().dispatch('mousemove', { clientX: 0, clientY: 0, movementX: 1, movementY: 1 })
+  assert.deepEqual(calls, [['moveRel', 5, -3]], 'the first goes out at once, the rest wait for the throttle')
+  await tick(100)
+  assert.deepEqual(calls.slice(1), [['moveRel', 3, 2]])
+
+  textarea().dispatch('mousedown', { clientX: 0, clientY: 0, button: 0 })
+  assert.deepEqual(calls.slice(2), [['button', 1, true]], 'no absolute move that would warp the pointer back')
+
+  patch(client, 'control', { host_id: 's2' })
+  await settle()
+  assert.equal(overlay.pointerLocked, false)
+
+  await host(client)
+  overlay.lockPointer()
+  assert.equal(overlay.pointerLocked, true)
+  overlay.attach(box as any) // a re-attach detaches first
+  assert.equal(overlay.pointerLocked, false)
 })
 
 test('mouse: the back/forward buttons reach the remote side as X11 buttons 8/9 (4/5 are the wheel), and their release does not navigate this page', async () => {

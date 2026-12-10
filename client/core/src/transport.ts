@@ -53,6 +53,8 @@ export interface SessionInfo {
 // travels is the channel's business
 export interface InputChannel {
   move(x: number, y: number): void
+  // pointer moved by a delta (pointer lock); only channels that can send it have it
+  moveRel?(dx: number, dy: number): void
   scroll(deltaX: number, deltaY: number, controlKey: boolean): void
   button(code: number, down: boolean): void
   key(keysym: number, down: boolean): void
