@@ -13,17 +13,21 @@ on:
           will not be uploaded. This is useful for test builds where you don't need
           the artifacts.
 
+permissions:
+  contents: read
+
 jobs:
   build-webpage:
     name: Build Webpage
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4.4.0
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4.4.0
         with:
           node-version: 24
           cache: npm
@@ -39,7 +43,7 @@ jobs:
 
       - if: ${{ inputs.with-artifact }}
         name: Upload artifacts
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v3.0.1
         with:
           artifact-name: github-pages
           path: ./webpage/build
