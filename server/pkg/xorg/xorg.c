@@ -389,7 +389,6 @@ XRRModeInfo *XCreateScreenModeInfo(int hdisplay, int vdisplay, short vrefresh) {
 
   modeinfo->width      = mode_info->hdisplay;
   modeinfo->height     = mode_info->vdisplay;
-  modeinfo->dotClock   = mode_info->dot_clock * 1000;
   modeinfo->hSyncStart = mode_info->hsync_start;
   modeinfo->hSyncEnd   = mode_info->hsync_end;
   modeinfo->hTotal     = mode_info->htotal;
@@ -397,6 +396,10 @@ XRRModeInfo *XCreateScreenModeInfo(int hdisplay, int vdisplay, short vrefresh) {
   modeinfo->vSyncEnd   = mode_info->vsync_end;
   modeinfo->vTotal     = mode_info->vtotal;
   modeinfo->modeFlags  = mode_info->mode_flags;
+
+  // libxcvt rounds the clock down to a multiple of 0.25 MHz, which can lower the
+  // rate of small modes by 1 Hz or more, so use the clock of the requested rate
+  modeinfo->dotClock = (unsigned long) modeinfo->hTotal * modeinfo->vTotal * vrefresh;
 
   free(mode_info);
 #else
