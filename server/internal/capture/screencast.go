@@ -18,14 +18,22 @@ import (
 // timeout between intervals, when screencast pipeline is checked
 const screencastTimeout = 5 * time.Second
 
+type screencastPipeline interface {
+	Sample() chan types.Sample
+	AttachAppsink(sinkName string)
+	Play()
+	Destroy()
+}
+
 type ScreencastManagerCtx struct {
 	logger zerolog.Logger
 	mu     sync.Mutex
 	wg     sync.WaitGroup
 
-	pipeline    gst.Pipeline
-	pipelineStr string
-	pipelineMu  sync.Mutex
+	pipeline        screencastPipeline
+	pipelineFactory func(string) (screencastPipeline, error)
+	pipelineStr     string
+	pipelineMu      sync.Mutex
 
 	image      types.Sample
 	imageMu    sync.Mutex
@@ -48,7 +56,10 @@ func screencastNew(enabled bool, pipelineStr string) *ScreencastManagerCtx {
 		Logger()
 
 	manager := &ScreencastManagerCtx{
-		logger:      logger,
+		logger: logger,
+		pipelineFactory: func(pipelineStr string) (screencastPipeline, error) {
+			return gst.CreatePipeline(pipelineStr)
+		},
 		pipelineStr: pipelineStr,
 		tickerStop:  make(chan struct{}),
 		enabled:     enabled,
@@ -180,17 +191,16 @@ func (manager *ScreencastManagerCtx) createPipeline() error {
 		return types.ErrCapturePipelineAlreadyExists
 	}
 
-	var err error
-
 	manager.logger.Info().
 		Str("str", manager.pipelineStr).
 		Msgf("creating pipeline")
 
-	manager.pipeline, err = gst.CreatePipeline(manager.pipelineStr)
+	pipeline, err := manager.pipelineFactory(manager.pipelineStr)
 	if err != nil {
 		return err
 	}
 
+	manager.pipeline = pipeline
 	manager.pipeline.AttachAppsink("appsink")
 	manager.pipeline.Play()
 	manager.pipelinesCounter.Inc()
@@ -198,17 +208,24 @@ func (manager *ScreencastManagerCtx) createPipeline() error {
 
 	// get first image
 	select {
-	case image, ok := <-manager.pipeline.Sample():
+	case image, ok := <-pipeline.Sample():
 		if !ok {
 			return errors.New("unable to get first image")
 		} else {
 			manager.setImage(image)
 		}
 	case <-time.After(1 * time.Second):
+		// images may still arrive, and they must be received until the pipeline is destroyed
+		manager.wg.Go(func() {
+			for range pipeline.Sample() {
+			}
+		})
+
+		// otherwise the next start would find a pipeline that nobody receives images from
+		manager.removePipeline()
 		return errors.New("timeouted while waiting for first image")
 	}
 
-	pipeline := manager.pipeline
 	manager.wg.Go(func() {
 		manager.logger.Debug().Msg("started receiving images")
 
@@ -238,6 +255,11 @@ func (manager *ScreencastManagerCtx) destroyPipeline() {
 	manager.pipelineMu.Lock()
 	defer manager.pipelineMu.Unlock()
 
+	manager.removePipeline()
+}
+
+// removePipeline destroys the pipeline, if there is one. Must be called with pipelineMu.
+func (manager *ScreencastManagerCtx) removePipeline() {
 	if manager.pipeline == nil {
 		return
 	}
