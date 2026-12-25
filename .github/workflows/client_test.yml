@@ -11,12 +11,17 @@ on:
       - .github/workflows/client_test.yml
       - .github/workflows/npm_publish.yml
 
+permissions:
+  contents: read
+
 jobs:
   check-release-helper:
     name: Check Release Helper
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4.4.0
+        with:
+          persist-credentials: false
       - name: Check Bash syntax
         run: bash -n utils/release.sh
 
@@ -26,4 +31,3 @@ jobs:
     with:
       # Do not upload artifacts for test builds
       with-artifact: false
-    secrets: inherit
