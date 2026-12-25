@@ -35,6 +35,10 @@ type batchHandler struct {
 	Router     types.Router
 	PathPrefix string
 	Excluded   []string
+	// ServerPrefix is the server.path_prefix the router strips from every
+	// request. Batch paths are given without it, so it is added back before
+	// the request is dispatched through the router.
+	ServerPrefix string
 }
 
 func (b *batchHandler) Handle(w http.ResponseWriter, r *http.Request) error {
@@ -63,7 +67,7 @@ func (b *batchHandler) Handle(w http.ResponseWriter, r *http.Request) error {
 		}
 
 		// prepare request
-		req, err := http.NewRequest(request.Method, request.Path, bytes.NewBuffer(request.Body))
+		req, err := http.NewRequest(request.Method, strings.TrimSuffix(b.ServerPrefix, "/")+request.Path, bytes.NewBuffer(request.Body))
 		if err != nil {
 			return err
 		}

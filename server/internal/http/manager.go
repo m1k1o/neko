@@ -71,6 +71,7 @@ func New(WebSocketManager types.WebSocketManager, ApiManager types.ApiManager, c
 			"/api/batch", // do not allow batchception
 			"/api/ws",
 		},
+		ServerPrefix: config.PathPrefix,
 	}
 	router.Post("/api/batch", batch.Handle)
 
