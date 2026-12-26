@@ -294,6 +294,28 @@ test('pointer lock: while hosting, movement goes out as relative moves (throttle
   assert.equal(overlay.pointerLocked, false)
 })
 
+test('pointer lock: a lock the browser grants only after control was lost is released again', async () => {
+  const { client, box, overlay, canvas, textarea } = setup()
+  overlay.attach(box as any)
+  laidOut(canvas())
+  await host(client)
+  const input = textarea()
+  let grant = () => {}
+  input.requestPointerLock = () =>
+    new Promise<void>((resolve) => {
+      grant = () => {
+        ;(document as any).pointerLockElement = input
+        resolve()
+      }
+    })
+  overlay.lockPointer()
+  patch(client, 'control', { host_id: 's2' })
+  await settle()
+  grant()
+  await settle()
+  assert.equal(overlay.pointerLocked, false)
+})
+
 test('mouse: the back/forward buttons reach the remote side as X11 buttons 8/9 (4/5 are the wheel), and their release does not navigate this page', async () => {
   const { client, calls, box, overlay, canvas, textarea } = setup()
   overlay.attach(box as any)

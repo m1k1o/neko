@@ -325,7 +325,11 @@ export class Overlay {
   lockPointer() {
     if (!this.canLockPointer || !this.active || !this.box) return
     this.input.focus()
-    Promise.resolve(this.input.requestPointerLock()).catch(() => {})
+    // the lock is granted later: by then control may be gone, and onControl had nothing to release
+    Promise.resolve(this.input.requestPointerLock()).then(
+      () => this.active || this.unlockPointer(),
+      () => {},
+    )
   }
 
   unlockPointer() {
