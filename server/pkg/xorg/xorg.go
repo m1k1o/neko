@@ -78,6 +78,13 @@ func Move(x, y int) {
 	C.XMove(C.int(x), C.int(y))
 }
 
+func MoveRel(dx, dy int) {
+	mu.Lock()
+	defer mu.Unlock()
+
+	C.XMoveRel(C.int(dx), C.int(dy))
+}
+
 func GetCursorPosition() (int, int) {
 	mu.Lock()
 	defer mu.Unlock()

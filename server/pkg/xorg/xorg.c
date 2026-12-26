@@ -65,6 +65,14 @@ void XMove(int x, int y) {
   XSync(display, 0);
 }
 
+// moves the pointer by a delta through XTEST, so apps that grab the pointer
+// (games) see relative motion, unlike XWarpPointer which only sets a position
+void XMoveRel(int dx, int dy) {
+  Display *display = getXDisplay();
+  XTestFakeRelativeMotionEvent(display, dx, dy, CurrentTime);
+  XSync(display, 0);
+}
+
 void XCursorPosition(int *x, int *y) {
   Display *display = getXDisplay();
   Window root = DefaultRootWindow(display);

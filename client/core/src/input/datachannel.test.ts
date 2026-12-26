@@ -39,6 +39,20 @@ test('every method is one frame: opcode, u16 payload length, big-endian fields o
   ])
 })
 
+test('moveRel: i16 dx, dy; a jump past the i16 range goes out in steps', () => {
+  const input = new DataChannelInput()
+  const dc = new FakeChannel()
+  input.bind(dc as any)
+  dc.readyState = 'open'
+  input.moveRel(5, -3)
+  input.moveRel(40000, 0)
+  assert.deepEqual(dc.frames, [
+    [11, 0, 4, 0, 5, 255, 253], // MOVE_REL: i16 dx, i16 dy
+    [11, 0, 4, 0x7f, 0xff, 0, 0],
+    [11, 0, 4, 0x1c, 0x41, 0, 0], // 40000 - 32767 = 7233
+  ])
+})
+
 test('nothing is sent while the channel is not open: unbound, connecting, or gone', () => {
   const input = new DataChannelInput()
   input.move(1, 2) // no channel at all

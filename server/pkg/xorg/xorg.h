@@ -22,6 +22,7 @@ int XDisplayOpen(char *input);
 void XDisplayClose(void);
 
 void XMove(int x, int y);
+void XMoveRel(int dx, int dy);
 void XCursorPosition(int *x, int *y);
 void XScroll(int deltaX, int deltaY);
 void XButton(unsigned int button, int down);

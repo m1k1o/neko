@@ -111,6 +111,9 @@ export class FakeElement {
   focus() {
     this.focused = true
   }
+  requestPointerLock() {
+    g.document.pointerLockElement = this
+  }
   blur() {
     this.focused = false
   }
@@ -155,6 +158,10 @@ g.document = {
   addEventListener: (ev: string, fn: (e: any) => void) => (documentListeners[ev] ??= []).push(fn),
   removeEventListener() {},
   hasFocus: () => true,
+  pointerLockElement: null,
+  exitPointerLock() {
+    g.document.pointerLockElement = null
+  },
 }
 
 // the clock: timers and Date are fake, setImmediate stays real so promise chains can be drained
@@ -328,6 +335,7 @@ export const receive = (event: string, payload?: unknown, ws = sockets.at(-1)!) 
 export const reset = () => {
   sent.length = sentPayloads.length = sockets.length = fetches.length = FakePeer.all.length = 0
   resizeObservers.length = 0
+  g.document.pointerLockElement = null
   for (const k of Object.keys(documentListeners)) delete documentListeners[k]
   for (const k of Object.keys(windowListeners)) delete windowListeners[k]
   vi.clearAllTimers()

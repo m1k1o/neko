@@ -14,11 +14,18 @@ const (
 	OP_TOUCH_BEGIN  = 0x08
 	OP_TOUCH_UPDATE = 0x09
 	OP_TOUCH_END    = 0x0a
+	// relative cursor move, used while the pointer is locked
+	OP_MOVE_REL = 0x0b
 )
 
 type Move struct {
 	X uint16
 	Y uint16
+}
+
+type MoveRel struct {
+	DX int16
+	DY int16
 }
 
 // TODO: remove this once the client is fixed

@@ -15,6 +15,7 @@ const OP = {
   TOUCH_BEGIN: 8,
   TOUCH_UPDATE: 9,
   TOUCH_END: 10,
+  MOVE_REL: 11,
   // server -> client
   CURSOR_POSITION: 1,
   CURSOR_IMAGE: 2,
@@ -58,6 +59,17 @@ export class DataChannelInput implements InputChannel {
 
   move(x: number, y: number) {
     this.send(OP.MOVE, [2, x], [2, y])
+  }
+
+  // deltas are int16 on the wire: a larger jump goes out in steps
+  moveRel(dx: number, dy: number) {
+    while (dx || dy) {
+      const x = Math.max(-0x8000, Math.min(dx, 0x7fff))
+      const y = Math.max(-0x8000, Math.min(dy, 0x7fff))
+      this.send(OP.MOVE_REL, [-2, x], [-2, y])
+      dx -= x
+      dy -= y
+    }
   }
 
   scroll(deltaX: number, deltaY: number, controlKey: boolean) {

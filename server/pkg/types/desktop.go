@@ -53,6 +53,7 @@ type DesktopManager interface {
 
 	// xorg
 	Move(x, y int)
+	MoveRel(dx, dy int)
 	GetCursorPosition() (int, int)
 	Scroll(deltaX, deltaY int, controlKey bool)
 	ButtonDown(code uint32) error
