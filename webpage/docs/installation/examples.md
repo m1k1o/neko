@@ -6,13 +6,13 @@ description: Example Docker Compose configurations for Neko.
 
 Here are some examples to get you started with Neko. You can use these examples as a reference to create your own configurations.
 
-Every example below is also available as a self-contained, runnable folder in the [`examples/`](https://github.com/m1k1o/neko/tree/main/examples) directory of the repository, so you can browse, clone or download it directly. Each file is heavily commented, showing the available options and linking to the relevant documentation inline.
+Every example below is also available as a self-contained, runnable folder in the [`examples/`](https://github.com/m1k1o/neko/tree/master/examples) directory of the repository, so you can browse, clone or download it directly. Each file is heavily commented, showing the available options and linking to the relevant documentation inline.
 
 ## Simple Browser {#simple-browser}
 
 A basic Firefox setup. Includes commented volume mounts for persisting the browser profile or mounting your own pre-configured one, and a list of other browser images you can swap in.
 
-Browse: [`examples/simple-browser`](https://github.com/m1k1o/neko/tree/main/examples/simple-browser)
+Browse: [`examples/simple-browser`](https://github.com/m1k1o/neko/tree/master/examples/simple-browser)
 
 ```yaml title="docker-compose.yaml" file=<rootDir>/examples/simple-browser/docker-compose.yaml
 ```
@@ -25,7 +25,7 @@ Runs Firefox in kiosk mode (no address bar, tabs or browser chrome) and opens a 
 
 This setup is intentionally stateless - no browser profile is persisted, so logins are lost on every restart. See the comments in the example for how to add a persistent profile if you need to stay logged in.
 
-Browse: [`examples/kiosk-browser`](https://github.com/m1k1o/neko/tree/main/examples/kiosk-browser)
+Browse: [`examples/kiosk-browser`](https://github.com/m1k1o/neko/tree/master/examples/kiosk-browser)
 
 ```yaml title="docker-compose.yaml" file=<rootDir>/examples/kiosk-browser/docker-compose.yaml
 ```
@@ -41,7 +41,7 @@ Firefox on a generic ARM64 host (e.g. Apple M1/M2 under virtualization, AWS Grav
 
 DRM (Widevine) support is limited on ARM64 and needs extra setup for protected streaming content, see [DRM for ARM64](/docs/v3/customization/browsers#arm64-drm). If your device exposes a V4L2 M2M hardware encoder, you can reuse the pipeline from the [Raspberry Pi Browser](#gpu-raspberry-pi-browser) example.
 
-Browse: [`examples/arm64-browser`](https://github.com/m1k1o/neko/tree/main/examples/arm64-browser)
+Browse: [`examples/arm64-browser`](https://github.com/m1k1o/neko/tree/master/examples/arm64-browser)
 
 ```yaml title="docker-compose.yaml" file=<rootDir>/examples/arm64-browser/docker-compose.yaml
 ```
@@ -60,7 +60,7 @@ You can test if the GPU is used by running `nvtop` or `nvidia-smi`, which should
 
 If you only want to accelerate the encoding, **not the browser rendering**, see the commented "ENCODE-ONLY OPTION" blocks in the example - they switch to the plain `firefox` image and a `videoconvert`-based pipeline instead of `nvidia-firefox` with `cudaupload`/`cudaconvert`.
 
-Browse: [`examples/gpu-nvidia-browser`](https://github.com/m1k1o/neko/tree/main/examples/gpu-nvidia-browser)
+Browse: [`examples/gpu-nvidia-browser`](https://github.com/m1k1o/neko/tree/master/examples/gpu-nvidia-browser)
 
 ```yaml title="docker-compose.yaml" file=<rootDir>/examples/gpu-nvidia-browser/docker-compose.yaml
 ```
@@ -73,7 +73,7 @@ Uses hardware acceleration via VAAPI. This requires the host to expose `/dev/dri
 
 This example accelerates both video encoding and browser rendering using the `intel-firefox` image. If you only want to accelerate the encoding, **not the browser rendering**, see the commented "ENCODE-ONLY OPTION" in the example, which switches to the plain `firefox` image.
 
-Browse: [`examples/gpu-intel-browser`](https://github.com/m1k1o/neko/tree/main/examples/gpu-intel-browser)
+Browse: [`examples/gpu-intel-browser`](https://github.com/m1k1o/neko/tree/master/examples/gpu-intel-browser)
 
 ```yaml title="docker-compose.yaml" file=<rootDir>/examples/gpu-intel-browser/docker-compose.yaml
 ```
@@ -84,7 +84,7 @@ See available [Intel Docker Images](/docs/v3/installation/docker-images#intel).
 
 Firefox tuned for a Raspberry Pi (or similar ARM SBC). Works out of the box with software rendering/encoding. See the commented "GPU ACCELERATION OPTION" in the example for enabling hardware-accelerated encoding via the Broadcom VideoCore V4L2 M2M encoder, available on Raspberry Pi 3/4 (not Pi 5).
 
-Browse: [`examples/gpu-raspberry-pi-browser`](https://github.com/m1k1o/neko/tree/main/examples/gpu-raspberry-pi-browser)
+Browse: [`examples/gpu-raspberry-pi-browser`](https://github.com/m1k1o/neko/tree/master/examples/gpu-raspberry-pi-browser)
 
 ```yaml title="docker-compose.yaml" file=<rootDir>/examples/gpu-raspberry-pi-browser/docker-compose.yaml
 ```
@@ -93,7 +93,7 @@ Browse: [`examples/gpu-raspberry-pi-browser`](https://github.com/m1k1o/neko/tree
 
 Authenticates members through an external OAuth 2.0 / OpenID Connect provider instead of the built-in multiuser passwords. OAuth has many settings, so this example sets them via a mounted `config.yaml` instead of environment variables.
 
-Browse: [`examples/oauth`](https://github.com/m1k1o/neko/tree/main/examples/oauth)
+Browse: [`examples/oauth`](https://github.com/m1k1o/neko/tree/master/examples/oauth)
 
 ```yaml title="docker-compose.yaml" file=<rootDir>/examples/oauth/docker-compose.yaml
 ```
@@ -107,7 +107,7 @@ See [OAuth 2.0 Provider](/docs/v3/configuration/authentication#member.oauth) for
 
 WebRTC needs a direct connection between the client and the server. When that is not possible (e.g. both sides are behind restrictive NATs or firewalls), a [TURN server](/docs/v3/configuration/webrtc#iceservers) relays the traffic instead. This example runs a [Coturn](https://github.com/coturn/coturn) TURN server alongside Neko.
 
-Browse: [`examples/turn-server`](https://github.com/m1k1o/neko/tree/main/examples/turn-server)
+Browse: [`examples/turn-server`](https://github.com/m1k1o/neko/tree/master/examples/turn-server)
 
 ```yaml title="docker-compose.yaml" file=<rootDir>/examples/turn-server/docker-compose.yaml
 ```
