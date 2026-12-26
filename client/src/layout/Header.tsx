@@ -55,7 +55,7 @@ export function Header() {
         title="Github repository"
         target="_blank"
         rel="noreferrer"
-        className="ml-5 flex w-[150px] flex-1 items-center justify-start"
+        className="ml-5 flex min-w-max flex-1 items-center justify-start"
       >
         <img src={logo} alt="n.eko" className="mr-2.5 block h-7.5" />
         <span className="text-[30px] leading-7.5">

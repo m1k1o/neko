@@ -59,7 +59,7 @@ export function App() {
       >
         <main
           className={cn(
-            'flex min-w-[360px] max-w-full grow flex-col overflow-auto',
+            'flex max-w-full grow flex-col overflow-auto',
             expanded ? 'tablet:portrait:h-[40vh] tablet:landscape:h-screen' : 'tablet:h-screen',
           )}
         >
