@@ -5,6 +5,7 @@ import (
 	"os/exec"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/m1k1o/neko/server/pkg/types"
 	"github.com/m1k1o/neko/server/pkg/xevent"
@@ -71,5 +72,77 @@ func TestChangeScreenSizeNewMode(t *testing.T) {
 		if current := GetScreenSize(); current != size {
 			t.Errorf("GetScreenSize() = %s, want %s", current.String(), size.String())
 		}
+	}
+}
+
+// Dynamically mapped keysyms (not present on the active keyboard layout) must
+// flush the XKB map update and wait briefly before dispatching the first
+// KeyPress so clients (such as GTK's input method in Chromium) can process
+// XkbMapNotify and refresh their keymap. Subsequent presses of the same keysym
+// and keys already on the layout must not incur this delay.
+func TestKeyDownDynamicKeysymSettle(t *testing.T) {
+	if DisplayOpen(startXvfb(t)) {
+		t.Fatal("unable to open display")
+	}
+	defer DisplayClose()
+	defer ResetKeys()
+
+	xevent.SetupErrorHandler()
+
+	const minSettleDelay = 25 * time.Millisecond
+
+	// Key already present on the default US layout should not wait.
+	start := time.Now()
+	if err := KeyDown(0x0061); err != nil { // 'a'
+		t.Fatalf("KeyDown('a'): %v", err)
+	}
+	if elapsed := time.Since(start); elapsed >= minSettleDelay {
+		t.Errorf("layout key 'a' waited %v, want < %v", elapsed, minSettleDelay)
+	}
+	if err := KeyUp(0x0061); err != nil {
+		t.Fatalf("KeyUp('a'): %v", err)
+	}
+
+	// Off-layout keysyms from issue #771: é, ж, 🙂.
+	for _, tc := range []struct {
+		name   string
+		keysym uint32
+	}{
+		{name: "e-acute", keysym: 0x00e9},
+		{name: "cyrillic-zhe", keysym: 0x01000436},
+		{name: "slightly-smiling-face", keysym: 0x0101f642},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			// First press dynamically maps a spare keycode and must wait for clients
+			// to observe the XKB map change before sending the key event.
+			start := time.Now()
+			if err := KeyDown(tc.keysym); err != nil {
+				t.Fatalf("first KeyDown(%#x): %v", tc.keysym, err)
+			}
+			if elapsed := time.Since(start); elapsed < minSettleDelay {
+				t.Errorf("first KeyDown(%#x) returned in %v, want >= %v settle delay after XkbAddKeyKeysym", tc.keysym, elapsed, minSettleDelay)
+			}
+
+			// KeyUp reuses the mapped keycode and must not wait.
+			start = time.Now()
+			if err := KeyUp(tc.keysym); err != nil {
+				t.Fatalf("first KeyUp(%#x): %v", tc.keysym, err)
+			}
+			if elapsed := time.Since(start); elapsed >= minSettleDelay {
+				t.Errorf("first KeyUp(%#x) waited %v, want < %v", tc.keysym, elapsed, minSettleDelay)
+			}
+
+			// Second press finds the keysym already in the XKB map and must not wait.
+			start = time.Now()
+			if err := KeyDown(tc.keysym); err != nil {
+				t.Fatalf("second KeyDown(%#x): %v", tc.keysym, err)
+			}
+			if elapsed := time.Since(start); elapsed >= minSettleDelay {
+				t.Errorf("second KeyDown(%#x) waited %v, want < %v (already mapped)", tc.keysym, elapsed, minSettleDelay)
+			}
+			if err := KeyUp(tc.keysym); err != nil {
+				t.Fatalf("second KeyUp(%#x): %v", tc.keysym, err)
+			}
+		})
 	}
 }

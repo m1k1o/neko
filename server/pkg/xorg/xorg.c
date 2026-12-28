@@ -1,4 +1,12 @@
 #include "xorg.h"
+#include <errno.h>
+#include <time.h>
+
+// Delay after dynamically mapping a new keysym via XkbChangeMap so clients
+// (such as GTK's input method inside Chromium, which refreshes its keymap over
+// a separate X connection on XkbMapNotify) observe the new keycode mapping
+// before the first key event arrives.
+#define XKEY_MAP_SETTLE_DELAY_MS 50
 
 static Display *DISPLAY = NULL;
 // XTEST virtual keyboard XInput1 device handle — cached so XKey() can dispatch
@@ -213,12 +221,12 @@ KeyCode XkbAddKeyKeysym(Display* dpy, KeySym keysym) {
   }
 
   // no free keycodes
-  if (key < xkb->min_key_code)
+  if (key < xkb->min_key_code) {
+    XkbFreeKeyboard(xkb, XkbAllComponentsMask, True);
     return 0;
+  }
 
-  // assign empty structure
-  changes = *(XkbMapChangesRec *) malloc(sizeof(XkbMapChangesRec));
-  for (int i = 0; i < sizeof(changes); i++) ((char *) &changes)[i] = 0;
+  memset(&changes, 0, sizeof(changes));
 
   XConvertCase(keysym, &lower, &upper);
 
@@ -241,7 +249,10 @@ KeyCode XkbAddKeyKeysym(Display* dpy, KeySym keysym) {
   changes.first_key_sym = key;
   changes.num_key_syms = 1;
 
-  if (XkbChangeMap(dpy, xkb, &changes)) {
+  Bool ok = XkbChangeMap(dpy, xkb, &changes);
+  XkbFreeKeyboard(xkb, XkbAllComponentsMask, True);
+  if (ok) {
+    XSync(dpy, False);
     return key;
   }
 
@@ -254,6 +265,7 @@ void XKey(KeySym keysym, int down) {
 
   Display *display = getXDisplay();
   KeyCode keycode = 0;
+  int added = 0;
 
   if (!down)
     keycode = XKeyEntryGet(keysym);
@@ -263,11 +275,26 @@ void XKey(KeySym keysym, int down) {
     keycode = XkbKeysymToKeycode(display, keysym);
 
   // Map non-existing keysyms to new keycodes
-  if (keycode == 0)
+  if (keycode == 0) {
     keycode = XkbAddKeyKeysym(display, keysym);
+    if (keycode == 0)
+      return;
+    added = 1;
+  }
 
   if (down)
     XKeyEntryAdd(keysym, keycode);
+
+  // Give other X11 clients a moment to process XkbMapNotify / MappingNotify
+  // and reload their keymap before pressing a freshly mapped keycode.
+  if (added) {
+    struct timespec ts = {
+      .tv_sec = XKEY_MAP_SETTLE_DELAY_MS / 1000,
+      .tv_nsec = (XKEY_MAP_SETTLE_DELAY_MS % 1000) * 1000000L,
+    };
+    while (nanosleep(&ts, &ts) == -1 && errno == EINTR) {
+    }
+  }
 
   // Prefer XTestFakeDeviceKeyEvent: it dispatches via the XTEST XInput device,
   // so XI2 listeners (GDK3 inside Firefox) actually receive the event. The core
