@@ -103,7 +103,10 @@ export function EmojiPicker({ onPick, onClose }: { onPick: (name: string) => voi
             data-testid="emoji-search"
             value={search}
             placeholder={hovered ? `:${hovered}:` : ''}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              scroll.current!.scrollTo({ top: 0, behavior: 'instant' }) // show the first results
+            }}
             onKeyDown={(e) => e.key === 'Enter' && filtered[0] && pick(filtered[0])}
           />
         </div>
@@ -115,7 +118,7 @@ export function EmojiPicker({ onPick, onClose }: { onPick: (name: string) => voi
         onScroll={onScroll}
       >
         {q ? (
-          <ul className="flex">{filtered.map((n) => item(n, n))}</ul>
+          <ul className="flex flex-row flex-wrap">{filtered.map((n) => item(n, n))}</ul>
         ) : (
           <ul className="flex w-[300px] flex-col">
             {groups.map((g, gi) => (
