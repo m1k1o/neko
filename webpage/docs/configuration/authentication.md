@@ -394,7 +394,7 @@ This provider is the same as the file provider, but it saves the users only in m
 
 ### No-Auth Provider {#member.noauth}
 
-This provider allows any user to log in without any authentication. It is useful for testing and development purposes.
+This provider allows any user to log in without any authentication. It is useful for testing and development purposes. The login screen only asks for a display name.
 
 <ConfigurationTab options={configOptions} filter={{
   "member.provider": 'noauth',

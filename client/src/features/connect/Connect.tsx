@@ -37,6 +37,7 @@ export function Connect() {
     name?: string
     login_url?: string
     password_login_enabled?: boolean
+    password_required?: boolean
   }>({})
   const [displayname, setDisplayname] = useState(params.get('usr') || '')
   const [password, setPassword] = useState('')
@@ -107,7 +108,7 @@ export function Connect() {
                 autoFocus
               />
             )}
-            {passwordLogin && invite === null && (
+            {passwordLogin && oauth.password_required !== false && invite === null && (
               <input
                 className={input}
                 type="password"

@@ -48,6 +48,7 @@ func New(
 			pathPrefix,
 			serverConfig != nil && serverConfig.Proxy,
 			memberConfig.Provider == "oauth",
+			memberConfig.Provider == "noauth",
 		),
 	}
 }
