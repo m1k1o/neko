@@ -261,6 +261,18 @@ await step('muting the sound keeps the desktop usable', async () => {
   await A.click('[data-testid=mute]')
   await A.waitForFunction(() => !document.querySelector('video').muted, null, { timeout: 3000 })
 })
+await step('emoji picker: every search result can be reached', async () => {
+  await A.click('[data-testid=emoji-open]')
+  await A.fill('[data-testid=emoji-search]', 'heart')
+  const list = A.locator('[data-testid=emoji-list]')
+  const found = await list.locator('[data-emoji]').count()
+  if (found < 20) throw new Error(`only ${found} results, not enough to fill a row`)
+  // the list scrolls vertically only: a result past its width is cut off
+  const [content, visible] = await list.evaluate((el) => [el.scrollWidth, el.clientWidth])
+  if (content > visible) throw new Error(`the results are ${content}px wide, the list shows ${visible}px`)
+  await A.keyboard.press('Escape')
+  await A.waitForSelector('[data-testid=emoji-picker]', { state: 'detached', timeout: 3000 })
+})
 await step('emoji picker inserts :name:', async () => {
   await A.click('[data-testid=emoji-open]')
   await A.fill('[data-testid=emoji-search]', 'thumbsup')
