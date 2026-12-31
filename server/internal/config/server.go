@@ -119,7 +119,7 @@ func (s *Server) Set() {
 	s.PProf = viper.GetBool("server.pprof")
 	s.Metrics = viper.GetBool("server.metrics")
 
-	s.CORS = viper.GetStringSlice("server.cors")
+	s.CORS = getStringSlice("server.cors")
 	if slices.Contains(s.CORS, "*") {
 		s.CORS = []string{"*"}
 		log.Warn().Msg("CORS is enabled for all origins, this is not recommended for production environments")
@@ -173,7 +173,7 @@ func (s *Server) SetV2() {
 	}
 	if viper.IsSet("cors") {
 		if useV2Fallback("server.cors") {
-			s.CORS = viper.GetStringSlice("cors")
+			s.CORS = getStringSlice("cors")
 		}
 		if slices.Contains(s.CORS, "*") {
 			s.CORS = []string{"*"}

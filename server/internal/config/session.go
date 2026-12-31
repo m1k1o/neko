@@ -174,7 +174,7 @@ func (s *Session) SetV2() {
 	deprecatedV2ConfigUsed := false
 
 	if viper.IsSet("locks") {
-		locks := viper.GetStringSlice("locks")
+		locks := getStringSlice("locks")
 		for _, lock := range locks {
 			switch lock {
 			// TODO: file_transfer

@@ -361,7 +361,7 @@ func (s *Capture) Set() {
 		s.VideoCodec = codec.VP8()
 	}
 
-	s.VideoIDs = viper.GetStringSlice("capture.video.ids")
+	s.VideoIDs = getStringSlice("capture.video.ids")
 	if err := viper.UnmarshalKey("capture.video.pipelines", &s.VideoPipelines, viper.DecodeHook(
 		mapstructure.ComposeDecodeHookFunc(
 			utils.JsonStringAutoDecode(s.VideoPipelines),
