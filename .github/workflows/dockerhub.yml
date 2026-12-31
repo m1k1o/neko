@@ -14,10 +14,10 @@ on:
     - cron: "43 2 * * 1"
 
 # allow only one workflow to run at a time
-# and cancel in-progress jobs if a new one is triggered
+# and queue new runs so an active multi-image publish finishes completely
 concurrency:
   group: "dockerhub"
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   DOCKER_IMAGE: m1k1o/neko
