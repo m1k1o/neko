@@ -291,7 +291,7 @@ func (s *WebRTC) Set() {
 			Msgf("no TCP, UDP mux or epr specified, using default epr range")
 	}
 
-	s.NAT1To1IPs = viper.GetStringSlice("webrtc.nat1to1")
+	s.NAT1To1IPs = getStringSlice("webrtc.nat1to1")
 	s.IpRetrievalUrl = viper.GetString("webrtc.ip_retrieval_url")
 	if s.IpRetrievalUrl != "" && len(s.NAT1To1IPs) == 0 {
 		ip, err := utils.HttpRequestGET(s.IpRetrievalUrl)
@@ -322,7 +322,7 @@ func (s *WebRTC) SetV2() {
 
 	if viper.IsSet("nat1to1") {
 		if useV2Fallback("webrtc.nat1to1") {
-			s.NAT1To1IPs = viper.GetStringSlice("nat1to1")
+			s.NAT1To1IPs = getStringSlice("nat1to1")
 		}
 		log.Warn().Msg("you are using v2 configuration 'NEKO_NAT1TO1' which is deprecated, please use 'NEKO_WEBRTC_NAT1TO1' instead")
 		deprecatedV2ConfigUsed = true
@@ -369,7 +369,7 @@ func (s *WebRTC) SetV2() {
 	}
 
 	if viper.IsSet("iceserver") {
-		iceServerSlice := viper.GetStringSlice("iceserver")
+		iceServerSlice := getStringSlice("iceserver")
 		if len(iceServerSlice) > 0 && (useV2Fallback("webrtc.iceservers.frontend", "webrtc.iceservers") || useV2Fallback("webrtc.iceservers.backend", "webrtc.iceservers")) {
 			if useV2Fallback("webrtc.iceservers.frontend", "webrtc.iceservers") {
 				s.ICEServersFrontend = append(s.ICEServersFrontend, types.ICEServer{URLs: iceServerSlice})
