@@ -8,6 +8,7 @@ import (
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
 	"time"
 
@@ -318,7 +319,7 @@ func TestOAuthLoginUsesConfiguredRedirectBehindProxy(t *testing.T) {
 }
 
 func TestOAuthStateCookieValidatesRedirectHost(t *testing.T) {
-	handler := newOAuthHandler(nil, "/", false, true)
+	handler := newOAuthHandler(nil, "/", false, true, false)
 	location := func(redirectURL string) string {
 		values := url.Values{"state": {"state-token"}, "redirect_uri": {redirectURL}}
 		return "https://auth.example.test/authorize?" + values.Encode()
@@ -586,6 +587,47 @@ func TestOAuthWorksAlongsideOtherMemberProvider(t *testing.T) {
 	}
 	if passwordSession.Profile().Name != "bob" {
 		t.Fatalf("password session profile = %#v", passwordSession.Profile())
+	}
+}
+
+func TestOAuthConfigPasswordRequired(t *testing.T) {
+	for provider, required := range map[string]bool{
+		"noauth":    false,
+		"multiuser": true,
+		"object":    true,
+		"file":      true,
+	} {
+		t.Run(provider, func(t *testing.T) {
+			memberConfig := &config.Member{Provider: provider}
+			sessionManager := session.New(&config.Session{})
+			members := member.New(sessionManager, memberConfig)
+			api := New(sessionManager, members, nil, nil, memberConfig, &config.Server{})
+
+			payload := oauthUIConfig(t, api)
+			if !payload.PasswordLoginEnabled || payload.PasswordRequired != required {
+				t.Fatalf("OAuth UI config = %#v", payload)
+			}
+		})
+	}
+}
+
+func TestNoAuthLoginWithoutPassword(t *testing.T) {
+	memberConfig := &config.Member{Provider: "noauth"}
+	sessionManager := session.New(&config.Session{})
+	api := New(sessionManager, member.New(sessionManager, memberConfig), nil, nil, memberConfig, &config.Server{})
+
+	recorder := httptest.NewRecorder()
+	body := strings.NewReader(`{"username":"bob","password":""}`)
+	if err := api.Login(recorder, httptest.NewRequest(http.MethodPost, "/api/login", body)); err != nil {
+		t.Fatal(err)
+	}
+
+	var payload SessionDataPayload
+	if err := json.NewDecoder(recorder.Body).Decode(&payload); err != nil {
+		t.Fatal(err)
+	}
+	if payload.Profile.Name != "bob" || payload.Token == "" {
+		t.Fatalf("session = %#v", payload)
 	}
 }
 

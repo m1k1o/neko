@@ -23,6 +23,7 @@ type OAuthUIConfig struct {
 	Name                 string `json:"name"`
 	LoginURL             string `json:"login_url"`
 	PasswordLoginEnabled bool   `json:"password_login_enabled"`
+	PasswordRequired     bool   `json:"password_required"`
 }
 
 // oauthHandler is deliberately limited to HTTP concerns. The OAuth protocol,
@@ -30,15 +31,17 @@ type OAuthUIConfig struct {
 //
 // OAuth login is available whenever it is enabled, next to the selected member
 // provider. Only when OAuth is the member provider itself (oauthOnly) is
-// password login turned off.
+// password login turned off. With the noauth provider (noAuth) the login accepts
+// any password, so the client does not have to ask for one.
 type oauthHandler struct {
 	service    *oauth.Service
 	pathPrefix string
 	trustProxy bool
 	oauthOnly  bool
+	noAuth     bool
 }
 
-func newOAuthHandler(service *oauth.Service, pathPrefix string, trustProxy, oauthOnly bool) *oauthHandler {
+func newOAuthHandler(service *oauth.Service, pathPrefix string, trustProxy, oauthOnly, noAuth bool) *oauthHandler {
 	if pathPrefix == "" {
 		pathPrefix = "/"
 	}
@@ -48,6 +51,7 @@ func newOAuthHandler(service *oauth.Service, pathPrefix string, trustProxy, oaut
 		pathPrefix: pathPrefix,
 		trustProxy: trustProxy,
 		oauthOnly:  oauthOnly,
+		noAuth:     noAuth,
 	}
 }
 
@@ -57,6 +61,7 @@ func (api *ApiManagerCtx) OAuthConfig(w http.ResponseWriter, r *http.Request) er
 		Name:                 api.oauth.service.Name(),
 		LoginURL:             path.Join(api.oauth.pathPrefix, "/api/oauth/login"),
 		PasswordLoginEnabled: !api.oauth.oauthOnly,
+		PasswordRequired:     !api.oauth.noAuth,
 	})
 }
 

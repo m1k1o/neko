@@ -1405,6 +1405,9 @@ components:
         password_login_enabled:
           type: boolean
           description: Indicates whether password login remains available.
+        password_required:
+          type: boolean
+          description: Indicates whether password login needs a password. It is false with the `noauth` member provider, which only asks for a name.
 
     SessionData:
       type: object
