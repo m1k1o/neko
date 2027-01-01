@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/url"
+	"path"
 	"slices"
 	"strings"
 
@@ -54,20 +56,34 @@ func (b *batchHandler) Handle(w http.ResponseWriter, r *http.Request) error {
 			Method: request.Method,
 		}
 
-		if !strings.HasPrefix(request.Path, b.PathPrefix) {
+		parsed, err := url.Parse(request.Path)
+		if err != nil || parsed.Scheme != "" || parsed.Host != "" || parsed.Opaque != "" {
 			res.Error(utils.HttpBadRequest("this path is not allowed in batch requests"))
 			responses[i] = res
 			continue
 		}
 
-		if slices.Contains(b.Excluded, request.Path) {
+		cleanPath := path.Clean(parsed.Path)
+		prefix := strings.TrimSuffix(b.PathPrefix, "/")
+		if !strings.HasPrefix(parsed.Path, "/") || (prefix != "" && cleanPath != prefix && !strings.HasPrefix(cleanPath, prefix+"/")) {
+			res.Error(utils.HttpBadRequest("this path is not allowed in batch requests"))
+			responses[i] = res
+			continue
+		}
+
+		if slices.Contains(b.Excluded, cleanPath) {
 			res.Error(utils.HttpBadRequest("this path is excluded from batch requests"))
 			responses[i] = res
 			continue
 		}
 
+		target := strings.TrimSuffix(b.ServerPrefix, "/") + cleanPath
+		if parsed.RawQuery != "" {
+			target += "?" + parsed.RawQuery
+		}
+
 		// prepare request
-		req, err := http.NewRequest(request.Method, strings.TrimSuffix(b.ServerPrefix, "/")+request.Path, bytes.NewBuffer(request.Body))
+		req, err := http.NewRequest(request.Method, target, bytes.NewBuffer(request.Body))
 		if err != nil {
 			return err
 		}
