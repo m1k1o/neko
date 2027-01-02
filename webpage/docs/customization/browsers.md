@@ -101,7 +101,7 @@ Or you can download the default policy file from the repository directly:
 
 ```bash
 # Replace firefox with the browser you are using
-curl -o ./policy.json https://raw.githubusercontent.com/m1k1o/neko/refs/heads/main/apps/firefox/policies.json
+curl -o ./policy.json https://raw.githubusercontent.com/m1k1o/neko/refs/heads/master/apps/firefox/policies.json
 ```
 
 If you wish to disable the policies altogether, you can just create an empty JSON file. This will disable all policies and allow you to customize the browser settings as you wish.

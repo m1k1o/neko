@@ -209,7 +209,7 @@ See [neko-apps](https://github.com/m1k1o/neko-apps) repository for more applicat
 ## Available Flavors {#flavors}
 
 :::danger Keep in Mind
-Currently the focus is on CPU images (wihout any flavor). So the GPU support might not work as expected.
+Currently the focus is on CPU images (without any flavor). So the GPU support might not work as expected.
 :::
 
 The following flavors are available for Neko Docker images:
