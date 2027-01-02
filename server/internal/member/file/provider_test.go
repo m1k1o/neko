@@ -112,3 +112,28 @@ func TestMemberProviderCtx_ClosesFile(t *testing.T) {
 		t.Errorf("%d file descriptors left open", len(after)-len(before))
 	}
 }
+
+func TestMemberProviderCtx_NullJSONInsert(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "members.json")
+	if err := os.WriteFile(path, []byte("null"), 0o600); err != nil {
+		t.Fatalf("os.WriteFile() returned error: %s", err)
+	}
+
+	provider := &MemberProviderCtx{
+		config: Config{
+			Path: path,
+		},
+	}
+
+	if _, err := provider.Insert("alice", "password", types.MemberProfile{Name: "Alice"}); err != nil {
+		t.Fatalf("provider.Insert() returned error: %s", err)
+	}
+
+	profile, err := provider.Select("alice")
+	if err != nil {
+		t.Fatalf("provider.Select() returned error: %s", err)
+	}
+	if profile.Name != "Alice" {
+		t.Fatalf("got profile name %q, want %q", profile.Name, "Alice")
+	}
+}

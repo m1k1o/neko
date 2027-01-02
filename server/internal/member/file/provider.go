@@ -156,8 +156,10 @@ func (provider *MemberProviderCtx) Delete(id string) error {
 	return provider.serialize(entries)
 }
 
+const memberFilePerm os.FileMode = 0o600
+
 func (provider *MemberProviderCtx) deserialize() (map[string]MemberEntry, error) {
-	file, err := os.OpenFile(provider.config.Path, os.O_RDONLY|os.O_CREATE, os.ModePerm)
+	file, err := os.OpenFile(provider.config.Path, os.O_RDONLY|os.O_CREATE, memberFilePerm)
 	if err != nil {
 		return nil, err
 	}
@@ -176,6 +178,10 @@ func (provider *MemberProviderCtx) deserialize() (map[string]MemberEntry, error)
 	var entries map[string]MemberEntry
 	if err := json.Unmarshal([]byte(raw), &entries); err != nil {
 		return nil, err
+	}
+
+	if entries == nil {
+		return map[string]MemberEntry{}, nil
 	}
 
 	return entries, nil
@@ -201,5 +207,5 @@ func (provider *MemberProviderCtx) serialize(data map[string]MemberEntry) error 
 		return err
 	}
 
-	return os.WriteFile(provider.config.Path, raw, os.ModePerm)
+	return os.WriteFile(provider.config.Path, raw, memberFilePerm)
 }
